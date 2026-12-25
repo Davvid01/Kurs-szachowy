@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kurs szachowy</title>
+<script>
+/* ===== USTAWIENIA: zmieniaj tylko tekst w cudzysłowach ===== */
+const USTAWIENIA = {
+  dlaKogo: "Olgi",        // imię w dopełniaczu, np. "Kasi"
+  lekcja1: "",              // link z YouTube albo nazwa pliku, np. "lekcja1.mp4"
+  lekcja2: "",              // lekcja o matowaniu wieżą
+  tytul1: "Jak myśleć przy szachownicy",
+  tytul2: "Matowanie wieżą",
+  dedykacja: "Żebyśmy mieli jeszcze wiele wspólnych partii.",
+  podpis: "Twój trener"
+};
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--tlo:#12352b;--karta:#f3ecd9;--tusz:#1d241f;--mosiadz:#c6a15b;--ciemne:#6f8f72}
+*{box-sizing:border-box}
+body{margin:0;background:var(--tlo);color:var(--karta);font:18px/1.55 "Source Sans 3",sans-serif}
+main{max-width:760px;margin:auto;padding:32px 18px 60px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.1;margin:0 0 14px}
+h1{font-size:clamp(2.4rem,8vw,4rem)} h2{font-size:2rem}
+button{font:600 1rem "Source Sans 3",sans-serif;background:var(--mosiadz);color:var(--tusz);border:0;border-radius:4px;padding:13px 22px;cursor:pointer;margin-top:18px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#postep{height:5px;background:#ffffff22;margin-bottom:36px}
+#postep div{height:100%;background:var(--mosiadz);width:0}
+.film{aspect-ratio:16/9;background:#000;display:grid;place-items:center;text-align:center;padding:0}
+.film iframe,.film video{width:100%;height:100%;border:0}
+.dyplom{background:var(--karta);color:var(--tusz);border:8px double var(--mosiadz);padding:30px 22px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<div id="postep"><div></div></div>
+<section id="ekran" aria-live="polite"></section>
+</main>
+<script>
+const U = USTAWIENIA, ekran = document.getElementById("ekran");
+const lekcje = [[U.tytul1, U.lekcja1]];
+lekcje.push([U.tytul2, U.lekcja2]);
+const kroki = lekcje.length + 1;
+
+function pokaz(html, nr) {
+  ekran.innerHTML = html;
+  document.querySelector("#postep div").style.width = (nr / kroki * 100) + "%";
+  window.scrollTo(0, 0);
+}
+function przycisk(tekst, akcja) {
+  const b = document.createElement("button");
+  b.textContent = tekst; b.onclick = akcja; ekran.appendChild(b);
+}
+function film(src) {
+  if (!src) return "<p>Tu pojawi się nagranie lekcji.</p>";
+  const yt = src.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+  return yt
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="Lekcja"></iframe>`
+    : `<video src="${src}" controls playsinline></video>`;
+}
+function start() {
+  pokaz(`<h1>Kurs szachowy dla ${U.dlaKogo}</h1><p>Krótkie szkolenie: dwie lekcje wideo. Po ukończeniu otrzymasz certyfikat.</p>`, 0);
+  przycisk("Rozpocznij kurs", () => lekcja(0));
+}
+function lekcja(i) {
+  pokaz(`<h2>Lekcja ${i + 1}: ${lekcje[i][0]}</h2><div class="film">${film(lekcje[i][1])}</div>`, i + 1);
+  const ostatnia = i === lekcje.length - 1;
+  przycisk(ostatnia ? "Odbierz certyfikat" : "Następna lekcja", () => ostatnia ? nagroda() : lekcja(i + 1));
+}
+function nagroda() {
+  pokaz(`<div class="dyplom"><h2>Certyfikat ukończenia kursu dla ${U.dlaKogo}</h2><p>Obie lekcje ukończone.</p><img src="premium.png" alt="Wygrałaś konto premium na chess.com!" style="display:block;width:100%;height:auto;margin:18px 0"><p>${U.dedykacja}</p><p><em>${U.podpis}</em></p><p>Zajrzyj do swojej poczty.</p></div>`, kroki);
+}
+start();
+</script>
+</body>
+</html>
