@@ -4,55 +4,107 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Kurs szachowy</title>
+<title>Szachowe Podziemie – kurs szachowy</title>
 <script>
 /* ===== USTAWIENIA: zmieniaj tylko tekst w cudzysłowach ===== */
 const USTAWIENIA = {
-  dlaKogo: "Olgi",        // imię w dopełniaczu, np. "Kasi"
-  lekcja1: "",              // link z YouTube albo nazwa pliku, np. "lekcja1.mp4"
-  lekcja2: "",              // lekcja o matowaniu wieżą
-  tytul1: "Jak myśleć przy szachownicy",
-  tytul2: "Matowanie wieżą",
+  dlaKogo: "Olgi",
+  imie: "Olga",
+  // link z YouTube albo nazwa pliku, np. "lekcja1.mp4"
+  lekcja1: "",   // matowanie królem i wieżą
+  lekcja2: "",   // otwarcie włoskie
+  lekcja3: "",   // 3 błędy
+  otwarteLekcje: 2,   // ile pierwszych lekcji jest odblokowanych (1, 2 albo 3)
   dedykacja: "Żebyśmy mieli jeszcze wiele wspólnych partii.",
   podpis: "Twój trener"
 };
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--tlo:#12352b;--karta:#f3ecd9;--tusz:#1d241f;--mosiadz:#c6a15b;--ciemne:#6f8f72}
+:root{--akc:#6c3fd1;--akc2:#f1ecfc;--tusz:#1f1d2b;--szary:#7d7a8c;--linia:#ecebf1}
 *{box-sizing:border-box}
-body{margin:0;background:var(--tlo);color:var(--karta);font:18px/1.55 "Source Sans 3",sans-serif}
-main{max-width:760px;margin:auto;padding:32px 18px 60px}
-h1,h2{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.1;margin:0 0 14px}
-h1{font-size:clamp(2.4rem,8vw,4rem)} h2{font-size:2rem}
-button{font:600 1rem "Source Sans 3",sans-serif;background:var(--mosiadz);color:var(--tusz);border:0;border-radius:4px;padding:13px 22px;cursor:pointer;margin-top:18px}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#postep{height:5px;background:#ffffff22;margin-bottom:36px}
-#postep div{height:100%;background:var(--mosiadz);width:0}
-.film{aspect-ratio:16/9;background:#000;display:grid;place-items:center;text-align:center;padding:0}
+body{margin:0;font:14px/1.5 Poppins,system-ui,sans-serif;color:var(--tusz);background:#fafafd;display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:#fff;border-right:1px solid var(--linia);padding:22px 16px;display:flex;flex-direction:column;gap:4px}
+.logo{font-weight:700;font-size:17px;color:var(--akc);margin-bottom:22px}
+aside small{color:var(--szary);font-size:11px;letter-spacing:.08em;margin:14px 10px 4px}
+aside button{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;font-weight:500}
+aside button:hover,aside button.akt{background:var(--akc2);color:var(--akc)}
+.box{margin-top:auto;background:var(--akc2);border-radius:14px;padding:16px;text-align:center}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 28px;background:#fff;border-bottom:1px solid var(--linia);font-weight:600}
+.awatar{display:flex;gap:10px;align-items:center;font-weight:500}
+.awatar b{width:34px;height:34px;border-radius:50%;background:var(--akc);color:#fff;display:grid;place-items:center}
+main{padding:26px 28px 50px;max-width:1150px}
+.baner{background:linear-gradient(110deg,#2a1c52,#6c3fd1);color:#fff;border-radius:18px;padding:30px}
+.baner h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+.pasek{height:7px;background:#8885;border-radius:9px;overflow:hidden;margin-top:14px;max-width:380px}
+.pasek i{display:block;height:100%;background:#ffc857}
+h2{font-size:18px;margin:28px 0 14px}
+.siatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.karta{font:inherit;color:inherit;text-align:left;padding:0;border:1px solid var(--linia);border-radius:14px;background:#fff;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:.15s}
+.karta:hover{transform:translateY(-3px);box-shadow:0 10px 24px #2a1c521f}
+.mini{position:relative;aspect-ratio:16/9;display:grid;place-items:center;font-size:54px;color:#fff;text-shadow:0 2px 6px #0007;background:repeating-conic-gradient(#769656 0 25%,#eeeed2 0 50%) 0 0/25% 44.4%}
+.mini span{position:absolute;left:8px;bottom:8px;font-size:11px;background:#000b;padding:2px 8px;border-radius:6px;text-shadow:none}
+.opis{padding:12px 14px 14px;font-weight:600;flex:1}
+.opis small{display:block;color:var(--szary);font-weight:400;margin-top:6px}
+.zamk{cursor:not-allowed;color:var(--szary)}
+.zamk:hover{transform:none;box-shadow:none}
+.zamk .mini{filter:grayscale(1);opacity:.5}
+.klodka{position:absolute;font-size:30px;background:#1f1d2bd9;width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.film{aspect-ratio:16/9;background:#14121c;color:#fff;border-radius:14px;overflow:hidden;display:grid;place-items:center}
 .film iframe,.film video{width:100%;height:100%;border:0}
-.dyplom{background:var(--karta);color:var(--tusz);border:8px double var(--mosiadz);padding:30px 22px;text-align:center}
+.btn{font:600 14px Poppins,sans-serif;background:var(--akc);color:#fff;border:0;border-radius:10px;padding:12px 22px;margin:18px 10px 0 0;cursor:pointer}
+.btn.lekki{background:var(--akc2);color:var(--akc)}
+.dyplom{max-width:680px;margin:auto;background:#fff;border:1px solid var(--linia);border-radius:18px;padding:28px;text-align:center}
+.dyplom img{width:100%;border-radius:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tusz);color:#fff;padding:12px 18px;border-radius:10px;display:none;width:max-content;max-width:90vw}
+@media(max-width:760px){body{display:block}aside{display:none}header,main{padding-left:16px;padding-right:16px}.baner h1{font-size:23px}}
 </style>
 </head>
 <body>
-<main>
-<div id="postep"><div></div></div>
-<section id="ekran" aria-live="polite"></section>
-</main>
+<aside>
+  <div class="logo">♞ Szachowe Podziemie</div>
+  <small>MENU</small>
+  <button class="akt" onclick="panel()">Moje lekcje</button>
+  <button onclick="certyfikat()">Certyfikat</button>
+  <div class="box">🎓<br><b>Ukończ kurs</b><br>Na końcu czeka certyfikat.</div>
+</aside>
+<div>
+  <header><span>Kurs szachowy</span><span class="awatar"><b id="inicjal"></b><span id="kto"></span></span></header>
+  <main id="ekran"></main>
+</div>
+<div id="toast" role="status"></div>
 <script>
 const U = USTAWIENIA, ekran = document.getElementById("ekran");
-const lekcje = [[U.tytul1, U.lekcja1]];
-lekcje.push([U.tytul2, U.lekcja2]);
-const kroki = lekcje.length + 1;
+const L = [
+  ["Jak matować królem i wieżą?","♜"],
+  ["Otwarcie włoskie – jak dobrze rozpocząć partię?","♝"],
+  ["3 błędy, przez które tracisz figury","♛"],
+  ["Jak rozpoznawać widełki skoczkiem?","♞"],
+  ["Jak nie dać się zamatować w 4 ruchach?","♚"],
+  ["Kiedy warto wymieniać figury?","♟\uFE0E"],
+  ["Jak wygrywać partie, kiedy masz przewagę figury?","♚"]
+];
+const N = Math.min(3, Math.max(1, U.otwarteLekcje));
+let zrobione = [];
+try { zrobione = JSON.parse(localStorage.getItem("gambit")) || []; } catch (e) {}
+const ile = () => zrobione.filter(i => i < N).length;
+document.getElementById("kto").textContent = U.imie;
+document.getElementById("inicjal").textContent = U.imie[0];
 
-function pokaz(html, nr) {
-  ekran.innerHTML = html;
-  document.querySelector("#postep div").style.width = (nr / kroki * 100) + "%";
-  window.scrollTo(0, 0);
+let licznik;
+function komunikat(t) {
+  const el = document.getElementById("toast");
+  el.textContent = t; el.style.display = "block";
+  clearTimeout(licznik); licznik = setTimeout(() => el.style.display = "none", 2600);
 }
-function przycisk(tekst, akcja) {
-  const b = document.createElement("button");
-  b.textContent = tekst; b.onclick = akcja; ekran.appendChild(b);
+function panel() {
+  const karty = L.map(([tytul, f], i) => {
+    const z = i >= N;
+    const stan = z ? "Zablokowana" : zrobione.includes(i) ? "✓ Ukończona" : "Dostępna";
+    return `<button class="karta${z ? " zamk" : ""}" aria-disabled="${z}" onclick="otworz(${i})"><div class="mini">${f}<span>Lekcja ${i + 1}</span>${z ? '<div class="klodka">🔒</div>' : ""}</div><div class="opis">${tytul}<small>${stan}</small></div></button>`;
+  }).join("");
+  ekran.innerHTML = `<div class="baner"><h1>Cześć, ${U.imie}! Czas na szachy.</h1>Ukończone lekcje: ${ile()} z ${N}<div class="pasek"><i style="width:${ile() / N * 100}%"></i></div></div><h2>Twój program kursu</h2><div class="siatka">${karty}</div>${ile() === N ? '<button class="btn" onclick="certyfikat()">Odbierz certyfikat</button>' : ""}`;
+  scrollTo(0, 0);
 }
 function film(src) {
   if (!src) return "<p>Tu pojawi się nagranie lekcji.</p>";
@@ -61,19 +113,22 @@ function film(src) {
     ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="Lekcja"></iframe>`
     : `<video src="${src}" controls playsinline></video>`;
 }
-function start() {
-  pokaz(`<h1>Kurs szachowy dla ${U.dlaKogo}</h1><p>Krótkie szkolenie: dwie lekcje wideo. Po ukończeniu otrzymasz certyfikat.</p>`, 0);
-  przycisk("Rozpocznij kurs", () => lekcja(0));
+function otworz(i) {
+  if (i >= N) return komunikat("🔒 Ta lekcja jest jeszcze zablokowana.");
+  ekran.innerHTML = `<h2>Lekcja ${i + 1}: ${L[i][0]}</h2><div class="film">${film(U["lekcja" + (i + 1)])}</div><button class="btn" onclick="ukoncz(${i})">Ukończyłam lekcję</button><button class="btn lekki" onclick="panel()">Wróć do listy</button>`;
+  scrollTo(0, 0);
 }
-function lekcja(i) {
-  pokaz(`<h2>Lekcja ${i + 1}: ${lekcje[i][0]}</h2><div class="film">${film(lekcje[i][1])}</div>`, i + 1);
-  const ostatnia = i === lekcje.length - 1;
-  przycisk(ostatnia ? "Odbierz certyfikat" : "Następna lekcja", () => ostatnia ? nagroda() : lekcja(i + 1));
+function ukoncz(i) {
+  if (!zrobione.includes(i)) zrobione.push(i);
+  try { localStorage.setItem("gambit", JSON.stringify(zrobione)); } catch (e) {}
+  ile() === N ? certyfikat() : panel();
 }
-function nagroda() {
-  pokaz(`<div class="dyplom"><h2>Certyfikat ukończenia kursu dla ${U.dlaKogo}</h2><p>Obie lekcje ukończone.</p><img src="premium.png" alt="Wygrałaś konto premium na chess.com!" style="display:block;width:100%;height:auto;margin:18px 0"><p>${U.dedykacja}</p><p><em>${U.podpis}</em></p><p>Zajrzyj do swojej poczty.</p></div>`, kroki);
+function certyfikat() {
+  if (ile() < N) return komunikat("Najpierw ukończ dostępne lekcje.");
+  ekran.innerHTML = `<div class="dyplom"><h2>Certyfikat ukończenia kursu dla ${U.dlaKogo}</h2><img src="premium.png" alt="Wygrałaś konto premium na chess.com!"><p>${U.dedykacja}</p><p><em>${U.podpis}</em></p><p>Zajrzyj do swojej poczty.</p><button class="btn lekki" onclick="panel()">Wróć do lekcji</button></div>`;
+  scrollTo(0, 0);
 }
-start();
+panel();
 </script>
 </body>
 </html>
