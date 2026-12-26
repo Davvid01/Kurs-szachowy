@@ -11,7 +11,7 @@ const USTAWIENIA = {
   dlaKogo: "Olgi",
   imie: "Olga",
   // link z YouTube albo nazwa pliku, np. "lekcja1.mp4"
-  lekcja1: "",   // matowanie królem i wieżą
+  lekcja1: "https://youtu.be/X2GiIuXsHsE",   // matowanie królem i wieżą
   lekcja2: "",   // otwarcie włoskie
   lekcja3: "",   // 3 błędy
   otwarteLekcje: 2,   // ile pierwszych lekcji jest odblokowanych (1, 2 albo 3)
@@ -56,6 +56,14 @@ h2{font-size:18px;margin:28px 0 14px}
 .btn.lekki{background:var(--akc2);color:var(--akc)}
 .dyplom{max-width:680px;margin:auto;background:#fff;border:1px solid var(--linia);border-radius:18px;padding:28px;text-align:center}
 .dyplom img{width:100%;border-radius:12px}
+#plansza{display:grid;grid-template-columns:repeat(8,1fr);max-width:480px;border:6px solid #2a1c52;border-radius:8px}
+#plansza button{aspect-ratio:1;border:0;padding:0;min-width:0;background:#eeeed2;font-size:clamp(28px,9vw,46px);line-height:1;cursor:pointer}
+#plansza button.c{background:#769656}
+#plansza button.wyb{box-shadow:inset 0 0 0 4px #ffb000}
+.b{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.cz{color:#111}
+.cytat{font-style:italic;margin:0 0 14px;opacity:.9}
+.promo{margin:0 28px 28px;padding:16px 20px;border:2px dashed var(--akc);border-radius:14px;background:var(--akc2);max-width:1094px}
+.promo small{display:block;color:var(--szary);margin-top:4px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tusz);color:#fff;padding:12px 18px;border-radius:10px;display:none;width:max-content;max-width:90vw}
 @media(max-width:760px){body{display:block}aside{display:none}header,main{padding-left:16px;padding-right:16px}.baner h1{font-size:23px}}
 </style>
@@ -69,8 +77,9 @@ h2{font-size:18px;margin:28px 0 14px}
   <div class="box">🎓<br><b>Ukończ kurs</b><br>Na końcu czeka certyfikat.</div>
 </aside>
 <div>
-  <header><span>Kurs szachowy</span><span class="awatar"><b id="inicjal"></b><span id="kto"></span></span></header>
+  <header><span>Od szachowego podziemia do klasy średniej w 2 lata</span><span class="awatar"><b id="inicjal"></b><span id="kto"></span></span></header>
   <main id="ekran"></main>
+  <footer class="promo">🎁 <b>Poleć kurs i podłącz kartę kredytową, a jedną ścieżkę otrzymasz gratis!*</b><small>*Spokojnie, żadnej karty nie trzeba.</small></footer>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -86,7 +95,7 @@ const L = [
 ];
 const N = Math.min(3, Math.max(1, U.otwarteLekcje));
 let zrobione = [];
-try { zrobione = JSON.parse(localStorage.getItem("gambit")) || []; } catch (e) {}
+try { zrobione = JSON.parse(localStorage.getItem("podziemie2")) || []; } catch (e) {}
 const ile = () => zrobione.filter(i => i < N).length;
 document.getElementById("kto").textContent = U.imie;
 document.getElementById("inicjal").textContent = U.imie[0];
@@ -97,13 +106,26 @@ function komunikat(t) {
   el.textContent = t; el.style.display = "block";
   clearTimeout(licznik); licznik = setTimeout(() => el.style.display = "none", 2600);
 }
+const CYTATY = [
+  "Twoja energia idzie tam, gdzie patrzysz. Spójrz wreszcie na swojego hetmana.",
+  "Przegrana partia to nie koniec. To wszechświat mówi: przeczytaj coś o debiutach.",
+  "Najpierw uwierz w siebie. Potem sprawdź, czy skoczek nie stoi pod biciem.",
+  "Ciemność na szachownicy to też tylko pole. Przejdź przez nie swoim gońcem.",
+  "Nikt nie zrobi tego ruchu za ciebie. Weź oddech i rusz pionkiem.",
+  "Pracuj nad umysłem w ciszy. Niech mat zrobi hałas."
+];
+const cytat = CYTATY[Math.floor(Math.random() * CYTATY.length)];
+function zaznacz(n) {
+  document.querySelectorAll("aside button").forEach((b, k) => b.classList.toggle("akt", k === n));
+}
 function panel() {
+  zaznacz(0);
   const karty = L.map(([tytul, f], i) => {
     const z = i >= N;
     const stan = z ? "Zablokowana" : zrobione.includes(i) ? "✓ Ukończona" : "Dostępna";
     return `<button class="karta${z ? " zamk" : ""}" aria-disabled="${z}" onclick="otworz(${i})"><div class="mini">${f}<span>Lekcja ${i + 1}</span>${z ? '<div class="klodka">🔒</div>' : ""}</div><div class="opis">${tytul}<small>${stan}</small></div></button>`;
   }).join("");
-  ekran.innerHTML = `<div class="baner"><h1>Cześć, ${U.imie}! Czas na szachy.</h1>Ukończone lekcje: ${ile()} z ${N}<div class="pasek"><i style="width:${ile() / N * 100}%"></i></div></div><h2>Twój program kursu</h2><div class="siatka">${karty}</div>${ile() === N ? '<button class="btn" onclick="certyfikat()">Odbierz certyfikat</button>' : ""}`;
+  ekran.innerHTML = `<div class="baner"><h1>Cześć, ${U.imie}! Czas na trening.</h1><p class="cytat">„${cytat}”</p>Ukończone lekcje: ${ile()} z ${N}<div class="pasek"><i style="width:${ile() / N * 100}%"></i></div></div><h2>Twój program kursu</h2><div class="siatka">${karty}</div>${ile() === N ? '<button class="btn" onclick="certyfikat()">Odbierz certyfikat</button>' : ""}`;
   scrollTo(0, 0);
 }
 function film(src) {
@@ -115,16 +137,163 @@ function film(src) {
 }
 function otworz(i) {
   if (i >= N) return komunikat("🔒 Ta lekcja jest jeszcze zablokowana.");
-  ekran.innerHTML = `<h2>Lekcja ${i + 1}: ${L[i][0]}</h2><div class="film">${film(U["lekcja" + (i + 1)])}</div><button class="btn" onclick="ukoncz(${i})">Ukończyłam lekcję</button><button class="btn lekki" onclick="panel()">Wróć do listy</button>`;
+  ekran.innerHTML = `<h2>Lekcja ${i + 1}: ${L[i][0]}</h2><div class="film">${film(U["lekcja" + (i + 1)])}</div><button class="btn" onclick="${i < 2 ? "test" : "ukoncz"}(${i})">${i < 2 ? "Przejdź do testu" : "Ukończyłam lekcję"}</button><button class="btn lekki" onclick="panel()">Wróć do listy</button>`;
   scrollTo(0, 0);
 }
 function ukoncz(i) {
   if (!zrobione.includes(i)) zrobione.push(i);
-  try { localStorage.setItem("gambit", JSON.stringify(zrobione)); } catch (e) {}
+  try { localStorage.setItem("podziemie2", JSON.stringify(zrobione)); } catch (e) {}
   ile() === N ? certyfikat() : panel();
+}
+/* ===== TESTY Z BOTEM ===== */
+const sq = n => "abcdefgh".indexOf(n[0]) + 8 * (n[1] - 1);
+const nazwa = i => "abcdefgh"[i % 8] + (Math.floor(i / 8) + 1);
+function szachownica(fig, klik) {
+  const el = document.getElementById("plansza"); el.innerHTML = "";
+  for (let r = 7; r >= 0; r--) for (let k = 0; k < 8; k++) {
+    const i = r * 8 + k, b = document.createElement("button"), f = fig[i];
+    b.className = (r + k) % 2 ? "" : "c"; b.setAttribute("aria-label", nazwa(i));
+    if (f) b.innerHTML = `<span class="${f[1]}">${f[0]}\uFE0E</span>`;
+    if (i === wyb) b.classList.add("wyb");
+    b.onclick = () => klik(i);
+    el.appendChild(b);
+  }
+}
+let wyb = null;
+const info = t => document.getElementById("info").textContent = t;
+function test(i) {
+  wyb = null;
+  ekran.innerHTML = `<h2>Test: ${i ? "partia włoska" : "mat królem i wieżą"}</h2><p>Grasz białymi. Kliknij figurę, a potem pole.</p><div id="plansza"></div><p id="info" aria-live="polite"></p><div id="akcje"><button class="btn lekki" id="podp">Podpowiedź</button><button class="btn lekki" onclick="test(${i})">Od nowa</button><button class="btn lekki" onclick="otworz(${i})">Wróć do filmu</button></div>`;
+  scrollTo(0, 0);
+  i ? wloska() : matowanie();
+}
+function zdane(i) {
+  info(i ? "Brawo! Partia włoska rozegrana." : "Szach i mat! Test zdany.");
+  const b = document.createElement("button");
+  b.className = "btn"; b.textContent = "Zalicz lekcję"; b.onclick = () => ukoncz(i);
+  document.getElementById("akcje").prepend(b);
+  document.getElementById("podp").remove();
+}
+
+/* Partia włoska: [twój ruch, odpowiedź bota] */
+const WLOSKA = [["e2e4","e7e5"],["g1f3","b8c6"],["f1c4","f8c5"],["c2c3","g8f6"],["d2d3","d7d6"]];
+function wloska() {
+  const fig = {};
+  [..."♜♞♝♛♚♝♞♜"].forEach((f, k) => {
+    fig[k] = [f, "b"]; fig[8 + k] = ["♟", "b"]; fig[48 + k] = ["♟", "cz"]; fig[56 + k] = [f, "cz"];
+  });
+  let n = 0, czekaj = false;
+  const rusz = m => { const a = sq(m), b = sq(m.slice(2)); fig[b] = fig[a]; delete fig[a]; };
+  const klik = i => {
+    if (czekaj || n === WLOSKA.length) return;
+    if (fig[i] && fig[i][1] === "b") wyb = i;
+    else if (wyb !== null) {
+      const [moj, bota] = WLOSKA[n];
+      if (wyb === sq(moj) && i === sq(moj.slice(2))) {
+        rusz(moj); wyb = null; czekaj = true; info("Bot myśli…");
+        setTimeout(() => {
+          rusz(bota); n++; czekaj = false; szachownica(fig, klik);
+          n === WLOSKA.length ? zdane(1) : info(`Dobrze! Ruch ${n + 1} z ${WLOSKA.length}.`);
+        }, 600);
+      } else info("To nie ten ruch. Spróbuj ponownie.");
+    }
+    szachownica(fig, klik);
+  };
+  document.getElementById("podp").onclick = () => {
+    if (!czekaj && WLOSKA[n]) info(`Zagraj ${WLOSKA[n][0].slice(0, 2)} → ${WLOSKA[n][0].slice(2)}.`);
+  };
+  szachownica(fig, klik);
+  info("Rozpocznij partię włoską.");
+}
+
+/* Król i wieża: bot broni się najlepiej, jak można */
+const START = { wk: sq("d5"), wr: sq("h1"), bk: sq("d8") };
+const obok = (a, b) => Math.max(Math.abs(a % 8 - b % 8), Math.abs((a >> 3) - (b >> 3))) <= 1;
+const KROL = [...Array(64)].map((_, a) => [...Array(64).keys()].filter(b => a !== b && obok(a, b)));
+function bije(wr, s, wk) {
+  if (wr === s) return false;
+  const krok = (wr >> 3) === (s >> 3) ? 1 : wr % 8 === s % 8 ? 8 : 0;
+  if (!krok) return false;
+  for (let p = Math.min(wr, s) + krok; p < Math.max(wr, s); p += krok) if (p === wk) return false;
+  return true;
+}
+function wieza(wr, wk, bk) {
+  const w = [];
+  for (const [dk, dr] of [[1,0],[-1,0],[0,1],[0,-1]])
+    for (let k = wr % 8 + dk, r = (wr >> 3) + dr; k >= 0 && k < 8 && r >= 0 && r < 8; k += dk, r += dr) {
+      const p = r * 8 + k;
+      if (p === wk || p === bk) break;
+      w.push(p);
+    }
+  return w;
+}
+const klucz = (wk, wr, bk) => wk * 4096 + wr * 64 + bk;
+const ucieczki = (wk, wr, bk) => KROL[bk].filter(p => !obok(p, wk) && (p === wr || !bije(wr, p, wk)));
+let B, W;
+function policz() {
+  if (B) return;
+  B = new Int8Array(262144).fill(-1); W = new Int8Array(262144).fill(-1);
+  const poz = [];
+  for (let wk = 0; wk < 64; wk++) for (let wr = 0; wr < 64; wr++) for (let bk = 0; bk < 64; bk++) {
+    if (wk === wr || wr === bk || wk === bk || obok(wk, bk)) continue;
+    const u = ucieczki(wk, wr, bk), p = { s: klucz(wk, wr, bk), u, wk, wr, bk, szach: bije(wr, bk, wk) };
+    if (!u.length && p.szach) B[p.s] = 0;
+    poz.push(p);
+  }
+  for (let n = 1, zmiana = true; zmiana; n += 2) {
+    zmiana = false;
+    for (const p of poz) {
+      if (p.szach || W[p.s] >= 0) continue;
+      const { wk, wr, bk } = p;
+      if (KROL[wk].some(x => x !== wr && !obok(x, bk) && B[klucz(x, wr, bk)] === n - 1) ||
+          wieza(wr, wk, bk).some(x => B[klucz(wk, x, bk)] === n - 1)) { W[p.s] = n; zmiana = true; }
+    }
+    for (const p of poz)
+      if (B[p.s] < 0 && p.u.length && p.u.every(x => x !== p.wr && W[klucz(p.wk, p.wr, x)] >= 0)) { B[p.s] = n + 1; zmiana = true; }
+  }
+}
+function matowanie() {
+  let { wk, wr, bk } = START, koniec = false, czekaj = true;
+  const fig = () => ({ [wk]: ["♚","b"], [wr]: ["♜","b"], [bk]: ["♚","cz"] });
+  const rysuj = () => szachownica(fig(), klik);
+  const ruchy = () => wyb === wk ? KROL[wk].filter(x => x !== wr && !obok(x, bk)) : wieza(wr, wk, bk);
+  const bot = () => {
+    const u = ucieczki(wk, wr, bk);
+    if (!u.length) {
+      koniec = true;
+      return bije(wr, bk, wk) ? zdane(0) : info("Pat, czyli remis. Kliknij „Od nowa”.");
+    }
+    if (u.includes(wr)) { bk = wr; wr = -1; koniec = true; rysuj(); return info("Bot zbił wieżę. Kliknij „Od nowa”."); }
+    const ocena = x => { const d = W[klucz(wk, wr, x)]; return d < 0 ? 99 : d; };
+    bk = u.reduce((a, x) => ocena(x) > ocena(a) ? x : a);
+    czekaj = false; rysuj(); info("Twój ruch.");
+  };
+  const klik = i => {
+    if (koniec || czekaj) return;
+    if (i === wk || i === wr) wyb = i;
+    else if (wyb !== null) {
+      if (!ruchy().includes(i)) info("Ten ruch jest niedozwolony.");
+      else {
+        wyb === wk ? wk = i : wr = i;
+        wyb = null; czekaj = true; rysuj(); info("Bot myśli…");
+        return setTimeout(bot, 500);
+      }
+    }
+    rysuj();
+  };
+  document.getElementById("podp").onclick = () => {
+    if (koniec || czekaj) return;
+    const d = W[klucz(wk, wr, bk)];
+    const k = KROL[wk].find(x => x !== wr && !obok(x, bk) && B[klucz(x, wr, bk)] === d - 1);
+    if (k !== undefined) return info(`Król na ${nazwa(k)}.`);
+    info(`Wieża na ${nazwa(wieza(wr, wk, bk).find(x => B[klucz(wk, x, bk)] === d - 1))}.`);
+  };
+  rysuj(); info("Bot się przygotowuje…");
+  setTimeout(() => { policz(); czekaj = false; info("Daj mata czarnemu królowi."); }, 50);
 }
 function certyfikat() {
   if (ile() < N) return komunikat("Najpierw ukończ dostępne lekcje.");
+  zaznacz(1);
   ekran.innerHTML = `<div class="dyplom"><h2>Certyfikat ukończenia kursu dla ${U.dlaKogo}</h2><img src="premium.png" alt="Wygrałaś konto premium na chess.com!"><p>${U.dedykacja}</p><p><em>${U.podpis}</em></p><p>Zajrzyj do swojej poczty.</p><button class="btn lekki" onclick="panel()">Wróć do lekcji</button></div>`;
   scrollTo(0, 0);
 }
