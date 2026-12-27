@@ -15,6 +15,7 @@ const USTAWIENIA = {
   lekcja2: "https://youtu.be/nv-tD7HZjLc",   // otwarcie włoskie
   lekcja3: "",   // 3 błędy
   otwarteLekcje: 2,   // ile pierwszych lekcji jest odblokowanych (1, 2 albo 3)
+  voucher: "Kolacja we dwoje",   // nagroda za mata wieżą
   dedykacja: "Żebyśmy mieli jeszcze wiele wspólnych partii.",
   podpis: "Twój trener"
 };
@@ -64,6 +65,9 @@ h2{font-size:18px;margin:28px 0 14px}
 .cytat{font-style:italic;margin:0 0 14px;opacity:.9}
 .promo{margin:0 28px 28px;padding:16px 20px;border:2px dashed var(--akc);border-radius:14px;background:var(--akc2);max-width:1094px}
 .promo small{display:block;color:var(--szary);margin-top:4px}
+.dymek{background:var(--akc2);border-radius:12px;padding:10px 14px;max-width:480px;min-height:42px}
+.voucher{border:3px dashed #c99700;background:#fff6d6;color:var(--tusz);border-radius:14px;padding:18px;margin:16px auto 0;max-width:480px;text-align:center}
+.voucher b{display:block;font-size:24px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tusz);color:#fff;padding:12px 18px;border-radius:10px;display:none;width:max-content;max-width:90vw}
 @media(max-width:760px){body{display:block}aside{display:none}header,main{padding-left:16px;padding-right:16px}.baner h1{font-size:23px}}
 </style>
@@ -160,14 +164,29 @@ function szachownica(fig, klik) {
   }
 }
 let wyb = null;
+const REAKCJE = {
+  start: ["Zapraszam. Obiecuję nie płakać.", "Rozgrzałem procesor. Zaczynaj."],
+  dobry: ["Widzę, że ktoś oglądał lekcję.", "Hm. To było niepokojąco dobre.", "Nie podoba mi się, dokąd to zmierza.", "Kto cię tego nauczył?"],
+  zly: ["Udam, że tego nie widziałem.", "Odważny pomysł. Niestety nie.", "Trener patrzy i kręci głową."],
+  porazka: ["Dziękuję za prezent!", "Tego się nie spodziewałem. Ty chyba też."],
+  wygrana: ["Dobrze, poddaję się. Voucher jest twój.", "Żądam rewanżu. I adwokata."]
+};
+const bot = typ => {
+  const t = REAKCJE[typ];
+  document.getElementById("bot").textContent = "🤖 " + t[Math.floor(Math.random() * t.length)];
+};
+const voucher = () => `<div class="voucher">🎟️ VOUCHER dla ${U.dlaKogo}<b>${U.voucher}</b>Za pokonanie bota wieżą. Realizacja u trenera.</div>`;
 const info = t => document.getElementById("info").textContent = t;
 function test(i) {
   wyb = null;
-  ekran.innerHTML = `<h2>Test: ${i ? "partia włoska" : "mat królem i wieżą"}</h2><p>Grasz białymi. Kliknij figurę, a potem pole.</p><div id="plansza"></div><p id="info" aria-live="polite"></p><div id="akcje"><button class="btn lekki" id="podp">Podpowiedź</button><button class="btn lekki" onclick="test(${i})">Od nowa</button><button class="btn lekki" onclick="otworz(${i})">Wróć do filmu</button></div>`;
+  ekran.innerHTML = `<h2>Test: ${i ? "partia włoska" : "mat królem i wieżą"}</h2><p>Grasz białymi. Kliknij figurę, a potem pole.</p><p id="bot" class="dymek" aria-live="polite"></p><div id="plansza"></div><p id="info" aria-live="polite"></p><div id="akcje"><button class="btn lekki" id="podp">Podpowiedź</button><button class="btn lekki" onclick="test(${i})">Od nowa</button><button class="btn lekki" onclick="otworz(${i})">Wróć do filmu</button></div>`;
   scrollTo(0, 0);
+  bot("start");
   i ? wloska() : matowanie();
 }
 function zdane(i) {
+  bot(i ? "dobry" : "wygrana");
+  if (!i) document.getElementById("akcje").insertAdjacentHTML("beforebegin", voucher());
   info(i ? "Brawo! Partia włoska rozegrana." : "Szach i mat! Test zdany.");
   const b = document.createElement("button");
   b.className = "btn"; b.textContent = "Zalicz lekcję"; b.onclick = () => ukoncz(i);
@@ -190,12 +209,12 @@ function wloska() {
     else if (wyb !== null) {
       const [moj, bota] = WLOSKA[n];
       if (wyb === sq(moj) && i === sq(moj.slice(2))) {
-        rusz(moj); wyb = null; czekaj = true; info("Bot myśli…");
+        rusz(moj); bot("dobry"); wyb = null; czekaj = true; info("Bot myśli…");
         setTimeout(() => {
           rusz(bota); n++; czekaj = false; szachownica(fig, klik);
           n === WLOSKA.length ? zdane(1) : info(`Dobrze! Ruch ${n + 1} z ${WLOSKA.length}.`);
         }, 600);
-      } else info("To nie ten ruch. Spróbuj ponownie.");
+      } else { bot("zly"); info("To nie ten ruch. Spróbuj ponownie."); }
     }
     szachownica(fig, klik);
   };
@@ -257,16 +276,17 @@ function matowanie() {
   const fig = () => ({ [wk]: ["♚","b"], [wr]: ["♜","b"], [bk]: ["♚","cz"] });
   const rysuj = () => szachownica(fig(), klik);
   const ruchy = () => wyb === wk ? KROL[wk].filter(x => x !== wr && !obok(x, bk)) : wieza(wr, wk, bk);
-  const bot = () => {
+  const odpowiedz = () => {
     const u = ucieczki(wk, wr, bk);
     if (!u.length) {
       koniec = true;
-      return bije(wr, bk, wk) ? zdane(0) : info("Pat, czyli remis. Kliknij „Od nowa”.");
+      return bije(wr, bk, wk) ? zdane(0) : (bot("porazka"), info("Pat, czyli remis. Kliknij „Od nowa”."));
     }
-    if (u.includes(wr)) { bk = wr; wr = -1; koniec = true; rysuj(); return info("Bot zbił wieżę. Kliknij „Od nowa”."); }
+    if (u.includes(wr)) { bk = wr; wr = -1; koniec = true; rysuj(); bot("porazka"); return info("Bot zbił wieżę. Kliknij „Od nowa”."); }
     const ocena = x => { const d = W[klucz(wk, wr, x)]; return d < 0 ? 99 : d; };
     bk = u.reduce((a, x) => ocena(x) > ocena(a) ? x : a);
     czekaj = false; rysuj(); info("Twój ruch.");
+    if (Math.random() < .7) bot(W[klucz(wk, wr, bk)] <= 3 ? "dobry" : "zly");
   };
   const klik = i => {
     if (koniec || czekaj) return;
@@ -276,7 +296,7 @@ function matowanie() {
       else {
         wyb === wk ? wk = i : wr = i;
         wyb = null; czekaj = true; rysuj(); info("Bot myśli…");
-        return setTimeout(bot, 500);
+        return setTimeout(odpowiedz, 500);
       }
     }
     rysuj();
@@ -294,7 +314,7 @@ function matowanie() {
 function certyfikat() {
   if (ile() < N) return komunikat("Najpierw ukończ dostępne lekcje.");
   zaznacz(1);
-  ekran.innerHTML = `<div class="dyplom"><h2>Certyfikat ukończenia kursu dla ${U.dlaKogo}</h2><img src="premium.png" alt="Wygrałaś konto premium na chess.com!"><p>${U.dedykacja}</p><p><em>${U.podpis}</em></p><p>Zajrzyj do swojej poczty.</p><button class="btn lekki" onclick="panel()">Wróć do lekcji</button></div>`;
+  ekran.innerHTML = `<div class="dyplom"><h2>Certyfikat ukończenia kursu dla ${U.dlaKogo}</h2><img src="premium.png" alt="Wygrałaś konto premium na chess.com!"><p>${U.dedykacja}</p><p><em>${U.podpis}</em></p>${zrobione.includes(0) ? voucher() : ""}<p>Zajrzyj do swojej poczty.</p><button class="btn lekki" onclick="panel()">Wróć do lekcji</button></div>`;
   scrollTo(0, 0);
 }
 panel();
